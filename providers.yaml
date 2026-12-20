@@ -1,0 +1,73 @@
+# providers.yaml - which free providers to use, in what order.
+#
+# The router tries them TOP TO BOTTOM. When one is out of quota (HTTP 429) it rests for a while and
+# the next one answers. Move providers up/down to change the order. Delete the ones you don't want.
+#
+# IMPORTANT: free tiers and model names change often. If a model name is wrong the router switches it
+# off and tells you ("model not found"). Run   python router.py models   to see the real current names
+# for your keys, and   python router.py check   to test every model.
+#
+# A provider with no key in .env is simply skipped. Several keys can go in one variable, separated by
+# commas (e.g. two Groq accounts): the router rotates through them.
+
+settings:
+  port: 8787
+  default_cooldown_seconds: 60      # rest time after a normal rate limit
+  daily_cooldown_minutes: 30        # rest time when the provider says the DAILY quota is used (then it re-checks)
+  server_error_cooldown_seconds: 30
+  request_timeout_seconds: 60       # a model that does not answer within this time is skipped
+  max_wait_seconds: 0               # if everything is resting: 0 = answer "try later" at once; or wait up to N seconds
+
+providers:
+
+  openrouter:                       # key: openrouter.ai/keys
+    base_url: https://openrouter.ai/api/v1
+    key_env: OPENROUTER_API_KEY
+    discover: openrouter_free       # automatically finds the models that are free RIGHT NOW (coding models first)
+    max_models: 5
+    models: []                      # you can also list models by hand, e.g. "qwen/qwen3-coder:free"
+
+  groq:                             # key: console.groq.com/keys
+    base_url: https://api.groq.com/openai/v1
+    key_env: GROQ_API_KEY
+    models:
+      - openai/gpt-oss-120b
+      - qwen/qwen3.8-27b
+      - openai/gpt-oss-20b
+
+  cerebras:                         # key: cloud.cerebras.ai
+    base_url: https://api.cerebras.ai/v1
+    key_env: CEREBRAS_API_KEY
+    models:
+      - llama-3.3-70b               # check the name with: python router.py models
+
+  gemini:                           # key: aistudio.google.com/apikey
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    key_env: GEMINI_API_KEY
+    models:
+      - gemini-flash-lite-latest    # alias: newest lite model (fast, worked in testing)
+      # These timed out (60 s, no answer) when tested on 20 Dec 2026. Try again later by removing the '#':
+      # - gemini-flash-latest
+      # - gemini-3.8-flash
+      # - gemini-3.5-flash
+
+  mistral:                          # key: console.mistral.ai
+    base_url: https://api.mistral.ai/v1
+    key_env: MISTRAL_API_KEY
+    models:
+      - codestral-latest
+      - mistral-small-latest
+
+  nvidia:                           # key: build.nvidia.com
+    base_url: https://integrate.api.nvidia.com/v1
+    key_env: NVIDIA_API_KEY
+    models:
+      - meta/llama-3.3-70b-instruct
+
+  # Example of adding your own limits so the router switches BEFORE the provider says no:
+  # groq:
+  #   ...
+  #   models:
+  #     - id: llama-3.3-70b-versatile
+  #       rpm: 25                   # at most 25 requests per minute
+  #       daily_tokens: 400000      # stop using it after ~400k tokens today (estimated)

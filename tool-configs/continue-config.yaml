@@ -1,0 +1,9 @@
+name: FreeLLM Router
+version: 0.0.1
+schema: v1
+models:
+  - name: FreeLLM Auto
+    provider: openai
+    model: auto
+    apiBase: http://127.0.0.1:8787/v1
+    apiKey: not-needed

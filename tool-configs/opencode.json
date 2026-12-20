@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "freellm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "FreeLLM Router",
+      "options": {
+        "baseURL": "http://127.0.0.1:8787/v1",
+        "apiKey": "not-needed"
+      },
+      "models": {
+        "auto": { "name": "Auto (free models, switches by itself)" }
+      }
+    }
+  }
+}
